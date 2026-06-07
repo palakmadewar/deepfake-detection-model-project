@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="veriface-title-header">
+    <div class="flex-row">
+        <div class="icon bg-rgba-cyan text-cyan"><i class="fa-solid fa-image"></i></div>
+        <div>
+            <h2>Image Authenticity Scanner</h2>
+            <span>Deepfake detection • AI origin • Google Vision Web Search • Live camera</span>
+        </div>
+    </div>
+</div>
+
+<div class="analysis-container veriface-split-layout">
+    
+    <!-- Left Column: Staging and Action Panel -->
+    <div class="analysis-left-panel">
+        <div class="glass-panel main-section min-height-stager">
+            
+            <!-- Idle Upload Zone -->
+            <div class="dropzone-area" id="image-dropzone">
+                <i class="fa-solid fa-cloud-arrow-up dropzone-icon"></i>
+                <p class="dropzone-prompt">Drag and drop your image here or <span class="browse-link">Browse Files</span></p>
+                <span class="dropzone-formats">Supported formats: JPEG, PNG, WEBP (Max 10MB)</span>
+                <input type="file" id="image-file-input" accept="image/*" class="file-input-hidden">
+            </div>
+            
+            <!-- File Active Preview -->
+            <div class="staged-preview-container no-border" id="image-preview-container" style="display: none;">
+                <div class="preview-viewport-box veriface-styled-viewport">
+                    <img id="img-preview-tag" src="" alt="Staged Preview">
+                    <div class="scanning-beam" id="img-scanner-beam" style="display: none;"></div>
+                    <span class="viewport-filename-label share-tech" id="img-filename">filename.jpg</span>
+                </div>
+            </div>
+            
+            <!-- Action buttons inside the stager panel -->
+            <div class="stager-actions-footer" id="stager-controls-block" style="display: none;">
+                <button type="button" class="btn-primary glow-button btn-large-full" id="btn-scan-image">
+                    <i class="fa-solid fa-magnifying-glass"></i> Analyze Image
+                </button>
+                <div class="dual-actions-row">
+                    <button class="btn-secondary" id="btn-remove-image">
+                        <i class="fa-solid fa-upload"></i> Upload Different Image
+                    </button>
+                    <button class="btn-secondary" id="btn-webcam-trigger-action">
+                        <i class="fa-solid fa-camera"></i> Switch to Camera
+                    </button>
+                </div>
+            </div>
+
+            <!-- Idle Webcam trigger if no image staged -->
+            <div class="idle-footer-camera" id="idle-camera-box">
+                <button type="button" class="btn-secondary btn-full" id="btn-open-webcam">
+                    <i class="fa-solid fa-camera"></i> Live Camera Capture
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: AI Output Results -->
+    <div class="analysis-right-panel">
+        
+        <!-- Standard Idle/Awaiting Box -->
+        <div class="glass-panel main-section flex-center text-center" id="scan-idle-panel">
+            <div class="telemetry-idle-view">
+                <i class="fa-solid fa-microshield text-cyan-pulse animate-pulse" style="font-size: 44px; margin-bottom: 15px;"></i>
+                <h3>Awaiting Media Upload</h3>
+                <p>Upload a selfie, portrait, or photo to inspect pixels for Convolutional Neural network noise, JPEG artifacts, and GAN blending lines.</p>
+            </div>
+        </div>
+        
+        <!-- Processing Scan Card -->
+        <div class="glass-panel main-section flex-center text-center" id="scan-loading-panel" style="display: none;">
+            <div class="telemetry-loading-view">
+                <div class="scanning-circle">
+                    <i class="fa-solid fa-arrows-spin"></i>
+                </div>
+                <h3>CONVOLUTING SIGNAL GRADIENTS</h3>
+                <span class="loading-subtitle">Querying classifier nodes...</span>
+            </div>
+        </div>
+        
+        <!-- Results Container Page Panel (matches Image 3 exactly) -->
+        <div class="results-wrapper-block" id="scan-result-panel" style="display: none;">
+            
+            <!-- Red/Green Large Warning Badge -->
+            <div class="veriface-outcome-banner" id="outcome-badge-container">
+                <div class="flex-outcome-left">
+                    <div class="icon-indicator-shape" id="outcome-indicator-icon">X</div>
+                    <div>
+                        <span class="class-lbl">CLASSIFICATION</span>
+                        <h3 class="class-title" id="res-verdict-text">FAKE / DEEPFAKE</h3>
+                        <span class="class-subtitle" id="res-confidence-text">68.6% confidence</span>
+                    </div>
+                </div>
+                
+                <a href="#" class="btn-secondary btn-pdf-report" id="btn-download-pdf-report">
+                    <i class="fa-solid fa-file-pdf"></i> PDF Report
+                </a>
+            </div>
+            
+            <!-- Double progress indicators (fake / real) -->
+            <div class="glass-panel main-section padding-md">
+                <div class="veriface-bar-group">
+                    <div class="veriface-progress-item">
+                        <div class="lbl-row share-tech">
+                            <span>fake</span>
+                            <span id="pct-fake-val">68.6%</span>
+                        </div>
+                        <div class="outer-bar">
+                            <div class="inner-bar fill-crimson" id="bar-fake-fill" style="width: 68.6%;"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="veriface-progress-item">
+                        <div class="lbl-row share-tech">
+                            <span>real</span>
+                            <span id="pct-real-val">31.4%</span>
+                        </div>
+                        <div class="outer-bar">
+                            <div class="inner-bar fill-emerald" id="bar-real-fill" style="width: 31.4%;"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Danger Yellow Alert Message -->
+                <div class="veriface-alert-strip warning-alert" id="outcome-warn-strip">
+                    <i class="fa-solid fa-triangle-exclamation text-yellow"></i>
+                    <div>
+                        <strong>Potentially manipulated media</strong>
+                        <p>Verify before sharing. Use the cybercrime report link if this image is being misused.</p>
+                    </div>
+                </div>
+                
+                <!-- Center Aligned Report to Cybercrime button -->
+                <div class="center-btn-row">
+                    <a href="https://www.cybercrime.gov.in" target="_blank" class="btn-primary btn-crimson-veriface btn-full">
+                        <i class="fa-solid fa-fire"></i> Report to Cybercrime Portal
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Web Matches Grid (matching bottom panel of Image 3) -->
+            <div class="glass-panel main-section padding-md" id="web-matches-section" style="display: none;">
+                <div class="web-matches-header">
+                    <i class="fa-solid fa-globe text-cyan"></i>
+                    <h4>Web Matches</h4>
+                    <span class="share-tech tag-scanning" id="web-match-scan-status">Scanning web...</span>
+                </div>
+                <div class="web-matches-grid" id="web-matches-list">
+                    <!-- Standard placeholder blocks simulating matches search -->
+                    <div class="match-item-card">
+                        <span class="domain">instagram.com</span>
+                        <span class="date">Scanned 2 mins ago</span>
+                    </div>
+                    <div class="match-item-card">
+                        <span class="domain">twitter.com/news</span>
+                        <span class="date">Scanned 10 mins ago</span>
+                    </div>
+                    <div class="match-item-card">
+                        <span class="domain">pinterest.com</span>
+                        <span class="date">Index matched</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Prediction Accuracy Feedback Widget -->
+            <div class="glass-panel main-section padding-sm text-center feedback-container-card" id="feedback-widget-box" style="display: none;">
+                <span class="share-tech text-cyan" style="font-size: 13px; display: block; margin-bottom: 8px;">IS THIS CLASSIFICATION CORRECT?</span>
+                <div class="flex-row flex-center gap-md" style="display: flex; justify-content: center; align-items: center;">
+                    <button type="button" class="btn-secondary btn-feedback" data-correct="yes" style="border-color: var(--neon-emerald); color: var(--neon-emerald); padding: 8px 24px;">
+                        <i class="fa-solid fa-thumbs-up"></i> Yes
+                    </button>
+                    <button type="button" class="btn-secondary btn-feedback" data-correct="no" style="border-color: var(--neon-crimson); color: var(--neon-crimson); padding: 8px 24px;">
+                        <i class="fa-solid fa-thumbs-down"></i> No
+                    </button>
+                </div>
+                <span class="feedback-thank-you text-muted" style="display: none; font-size: 13px; margin-top: 5px;">Thank you for your feedback! The model will calibrate accordingly.</span>
+            </div>
+
+            <!-- Diagnostics parameters table -->
+            <div class="glass-panel main-section padding-sm">
+                <div class="metadata-grid-block transparent-bg">
+                    <div class="meta-row">
+                        <span class="meta-lbl">Scanned Model</span>
+                        <span class="meta-val" id="res-model-mode">Keras image_cnn.h5</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-lbl">Inference Latency</span>
+                        <span class="meta-val share-tech" id="res-latency">42 ms</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-lbl">Active Threshold</span>
+                        <span class="meta-val share-tech" id="res-threshold">0.50</span>
+                    </div>
+                </div>
+                
+                <button class="btn-secondary btn-full margin-top-sm" id="btn-reset-scan">
+                    <i class="fa-solid fa-arrow-rotate-left"></i> Run Another Scan
+                </button>
+            </div>
+            
+        </div>
+        
+    </div>
+</div>
+
+<!-- Webcam Modal Overlay -->
+<div class="modal-overlay" id="webcam-modal" style="display: none;">
+    <div class="modal-card glass-panel">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-camera"></i> Live Camera Input</h3>
+            <button class="modal-close-btn" id="btn-close-webcam"><i class="fa-solid fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="webcam-viewfinder-wrapper">
+                <video id="webcam-video" autoplay playsinline></video>
+                <div class="reticle-overlay"></div>
+                <div class="camera-error-message" id="camera-err-msg" style="display: none;">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Could not acquire camera stream. Please check browser permissions.</span>
+                </div>
+            </div>
+            <canvas id="webcam-canvas" style="display: none;"></canvas>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" id="btn-cancel-capture">Cancel</button>
+            <button class="btn-primary glow-button" id="btn-capture-snapshot"><i class="fa-solid fa-circle-dot"></i> Capture Snapshot</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

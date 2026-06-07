@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="veriface-title-header">
+    <div class="flex-row">
+        <div class="icon bg-rgba-yellow text-yellow"><i class="fa-solid fa-microphone"></i></div>
+        <div>
+            <h2>Audio Authenticity Scanner</h2>
+            <span>Verify voice cloning • Spectral MFCC feature audits • Synthesizer checks</span>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Top-Right Toast Notification (matching Image 4) -->
+<div class="toast-notification-banner success" id="audio-toast-popup" style="display: none;">
+    <div class="toast-body">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="audio-toast-msg">Audio appears authentic!</span>
+    </div>
+    <button class="toast-close" onclick="this.parentElement.style.display='none'"><i class="fa-solid fa-times"></i></button>
+</div>
+
+<div class="analysis-container veriface-split-layout">
+    
+    <!-- Left Column: Audio Staging and Player -->
+    <div class="analysis-left-panel">
+        <div class="glass-panel main-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fa-solid fa-cloud-arrow-up text-cyan"></i>
+                    <h3>Stage Audio Recording</h3>
+                </div>
+            </div>
+            
+            <div class="dropzone-area" id="audio-dropzone">
+                <i class="fa-solid fa-microphone dropzone-icon"></i>
+                <p class="dropzone-prompt">Drag and drop your audio file here or <span class="browse-link">Browse Files</span></p>
+                <span class="dropzone-formats">Supported formats: WAV, MP3, OGG, FLAC (Max 15MB)</span>
+                <input type="file" id="audio-file-input" accept="audio/*" class="file-input-hidden">
+            </div>
+            
+            <div class="staged-preview-container no-border" id="audio-preview-container" style="display: none;">
+                <div class="preview-viewport-box audio-viewport veriface-styled-viewport">
+                    <div class="audio-waveform-canvas-box">
+                        <canvas id="waveform-canvas"></canvas>
+                        <div class="scanning-beam vertical-beam" id="aud-scanner-beam" style="display: none;"></div>
+                    </div>
+                    <audio id="aud-preview-tag" src="" controls></audio>
+                    <span class="viewport-filename-label share-tech" id="aud-filename">filename.wav</span>
+                </div>
+            </div>
+            
+            <div class="action-footer margin-top-md" id="audio-stager-controls" style="display: none;">
+                <button type="button" class="btn-primary glow-button btn-full" id="btn-scan-audio">
+                    <i class="fa-solid fa-bolt"></i> Run Audio Analysis
+                </button>
+                <button class="btn-secondary btn-full margin-top-sm" id="btn-remove-audio">
+                    <i class="fa-solid fa-trash"></i> Remove File
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right Column: Gauge Dial and Breakdown (matches Image 4 exactly) -->
+    <div class="analysis-right-panel">
+        
+        <!-- Standard Idle/Awaiting Box -->
+        <div class="glass-panel main-section flex-center text-center" id="aud-idle-panel">
+            <div class="telemetry-idle-view">
+                <i class="fa-solid fa-volume-xmark text-cyan-pulse animate-pulse" style="font-size: 44px; margin-bottom: 15px;"></i>
+                <h3>Awaiting Acoustic File</h3>
+                <p>Stage a sound clip or speech recording. The system will slice the file into fourier frequency windows and compute coefficient offsets.</p>
+            </div>
+        </div>
+        
+        <!-- Processing Scan Card -->
+        <div class="glass-panel main-section flex-center text-center" id="aud-loading-panel" style="display: none;">
+            <div class="telemetry-loading-view">
+                <div class="loading-waveforms">
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                    <span class="wave-bar"></span>
+                </div>
+                <h3>EXTRACTING ACOUSTIC COEFFICIENTS</h3>
+                <span class="loading-subtitle">Mapping vocal patterns...</span>
+            </div>
+        </div>
+        
+        <!-- VeriFace Audio Result Layout (matching Image 4) -->
+        <div class="results-wrapper-block" id="aud-result-panel" style="display: none;">
+            <div class="glass-panel main-section veriface-audio-card">
+                
+                <!-- Main Header Status Verdict Badge (Green/Red text) -->
+                <div class="audio-verdict-header-bar success" id="audio-verdict-header">
+                    <i class="fa-solid fa-circle-check" id="audio-verdict-icon"></i>
+                    <div>
+                        <h3 id="audio-header-verdict-text">AUTHENTIC</h3>
+                        <span id="audio-header-subverdict-text">Low confidence - treat with caution</span>
+                    </div>
+                </div>
+                
+                <div class="audio-card-body-columns">
+                    <!-- Left: Large Circular Gauge Dial -->
+                    <div class="gauge-dial-column">
+                        <div class="gauge-radial-container">
+                            <svg class="radial-progress-svg" viewBox="0 0 100 100">
+                                <circle class="bg" cx="50" cy="50" r="42"></circle>
+                                <circle class="bar" id="audio-radial-bar-fill" cx="50" cy="50" r="42" style="stroke-dashoffset: 165;"></circle>
+                            </svg>
+                            <div class="gauge-readout share-tech" id="audio-gauge-readout-val">66%</div>
+                            <div class="gauge-labels-bottom">
+                                <span class="fake-lbl">FAKE</span>
+                                <span class="real-lbl">REAL</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: Probability Breakdown Progress Bars -->
+                    <div class="breakdown-bars-column">
+                        <h4>PROBABILITY BREAKDOWN</h4>
+                        
+                        <div class="progress-bar-metrics gap-md">
+                            <!-- Metric 1: Real / Authentic -->
+                            <div class="metric-bar-item no-margin">
+                                <div class="metric-meta text-xs">
+                                    <span class="name"><i class="fa-solid fa-square-check text-emerald"></i> Real / Authentic</span>
+                                    <span class="val share-tech" id="val-aud-breakdown-real">65.7%</span>
+                                </div>
+                                <div class="metric-bar-outer height-sm">
+                                    <div class="metric-bar-inner bg-emerald" id="bar-aud-breakdown-real" style="width: 65.7%;"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Metric 2: Fake / Deepfake -->
+                            <div class="metric-bar-item no-margin">
+                                <div class="metric-meta text-xs">
+                                    <span class="name"><i class="fa-solid fa-circle-exclamation text-crimson"></i> Fake / Deepfake</span>
+                                    <span class="val share-tech" id="val-aud-breakdown-fake">34.3%</span>
+                                </div>
+                                <div class="metric-bar-outer height-sm">
+                                    <div class="metric-bar-inner bg-crimson" id="bar-aud-breakdown-fake" style="width: 34.3%;"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Metric 3: Model Confidence -->
+                            <div class="metric-bar-item no-margin">
+                                <div class="metric-meta text-xs">
+                                    <span class="name">Model Confidence</span>
+                                    <span class="val share-tech" id="val-aud-breakdown-conf">65.7%</span>
+                                </div>
+                                <div class="metric-bar-outer height-sm">
+                                    <div class="metric-bar-inner bg-cyan" id="bar-aud-breakdown-conf" style="width: 65.7%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Card action buttons -->
+                <div class="audio-card-actions-row">
+                    <a href="#" class="btn-primary glow-button btn-large-full btn-cyan-veriface" id="aud-btn-download-report">
+                        <i class="fa-solid fa-download"></i> DOWNLOAD PDF REPORT
+                    </a>
+                    <button class="btn-secondary" id="btn-reset-audio-analysis">
+                        ANALYZE ANOTHER FILE
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Prediction Accuracy Feedback Widget -->
+            <div class="glass-panel main-section padding-sm text-center feedback-container-card" id="feedback-widget-box" style="display: none;">
+                <span class="share-tech text-cyan" style="font-size: 13px; display: block; margin-bottom: 8px;">IS THIS CLASSIFICATION CORRECT?</span>
+                <div class="flex-row flex-center gap-md" style="display: flex; justify-content: center; align-items: center;">
+                    <button type="button" class="btn-secondary btn-feedback" data-correct="yes" style="border-color: var(--neon-emerald); color: var(--neon-emerald); padding: 8px 24px;">
+                        <i class="fa-solid fa-thumbs-up"></i> Yes
+                    </button>
+                    <button type="button" class="btn-secondary btn-feedback" data-correct="no" style="border-color: var(--neon-crimson); color: var(--neon-crimson); padding: 8px 24px;">
+                        <i class="fa-solid fa-thumbs-down"></i> No
+                    </button>
+                </div>
+                <span class="feedback-thank-you text-muted" style="display: none; font-size: 13px; margin-top: 5px;">Thank you for your feedback! The model will calibrate accordingly.</span>
+            </div>
+
+            <!-- How It Works Section (matching bottom list of Image 4) -->
+            <div class="glass-panel main-section padding-md">
+                <div class="how-it-works-title">HOW IT WORKS</div>
+                <div class="how-it-works-steps">
+                    <div class="step-row">
+                        <span class="num share-tech">01</span>
+                        <p>Upload any audio file (speech, music, recording)</p>
+                    </div>
+                    <div class="step-row">
+                        <span class="num share-tech">02</span>
+                        <p>Our model extracts MFCC + delta features and runs inference</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Dynamic explanation text -->
+            <div class="glass-panel main-section padding-sm">
+                <div class="metadata-grid-block transparent-bg">
+                    <div class="meta-row">
+                        <span class="meta-lbl">Acoustic Model</span>
+                        <span class="meta-val" id="aud-res-model">Keras audio_model.h5</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-lbl">Diagnostic Threshold</span>
+                        <span class="meta-val share-tech" id="aud-res-threshold">0.50</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

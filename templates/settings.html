@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block header_title %}Engine Tuning & Diagnostics{% endblock %}
+
+{% block content %}
+<div class="settings-grid">
+    
+    <!-- Left: Threshold Tuning Form -->
+    <div class="glass-panel main-section">
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fa-solid fa-sliders text-cyan"></i>
+                <h3>Adaptive Detection Thresholds</h3>
+            </div>
+            <span class="section-subtitle">Calibrate model decision boundaries. Lower thresholds increase sensitivity (flagging more potential deepfakes), while higher thresholds prioritize high-confidence verdicts.</span>
+        </div>
+        
+        <form id="settings-form" class="settings-form-layout">
+            <!-- Parameter: Image Threshold -->
+            <div class="control-slider-group">
+                <div class="slider-headers">
+                    <span class="param-name">Image CNN Threshold</span>
+                    <span class="param-val share-tech" id="val-img-threshold">{{ settings.image_threshold }}</span>
+                </div>
+                <div class="slider-input-row">
+                    <input type="range" class="range-slider" id="range-img-threshold" min="0.1" max="0.9" step="0.05" value="{{ settings.image_threshold }}">
+                </div>
+                <span class="param-description">Sets the probability boundary for `image_cnn.h5`. Predict values above this are flagged as FAKE.</span>
+            </div>
+            
+            <!-- Parameter: Video Threshold -->
+            <div class="control-slider-group">
+                <div class="slider-headers">
+                    <span class="param-name">Video Frame-Voting Threshold</span>
+                    <span class="param-val share-tech" id="val-vid-threshold">{{ settings.video_threshold }}</span>
+                </div>
+                <div class="slider-input-row">
+                    <input type="range" class="range-slider" id="range-vid-threshold" min="0.1" max="0.9" step="0.05" value="{{ settings.video_threshold }}">
+                </div>
+                <span class="param-description">Sets individual frame-level decision threshold for OpenCV frame extraction sequence.</span>
+            </div>
+            
+            <!-- Parameter: Audio Threshold -->
+            <div class="control-slider-group">
+                <div class="slider-headers">
+                    <span class="param-name">Audio MFCC Classifier Threshold</span>
+                    <span class="param-val share-tech" id="val-aud-threshold">{{ settings.audio_threshold }}</span>
+                </div>
+                <div class="slider-input-row">
+                    <input type="range" class="range-slider" id="range-aud-threshold" min="0.1" max="0.9" step="0.05" value="{{ settings.audio_threshold }}">
+                </div>
+                <span class="param-description">Calibrates voice synthesis flag boundary inside `audio_model.h5`.</span>
+            </div>
+            
+            <!-- Parameter: Fusion Threshold -->
+            <div class="control-slider-group">
+                <div class="slider-headers">
+                    <span class="param-name">Cross-Modal Fusion Threshold</span>
+                    <span class="param-val share-tech" id="val-fusion-threshold">{{ settings.fusion_threshold }}</span>
+                </div>
+                <div class="slider-input-row">
+                    <input type="range" class="range-slider" id="range-fusion-threshold" min="0.1" max="0.9" step="0.05" value="{{ settings.fusion_threshold }}">
+                </div>
+                <span class="param-description">Sets the combined final average threshold layer. Fusion scores above this will trigger the system-wide threat alert.</span>
+            </div>
+            
+            <div class="settings-actions">
+                <button type="button" class="btn-primary glow-button btn-full" id="btn-save-settings">
+                    <i class="fa-solid fa-floppy-disk"></i> COMMIT ENGINE CALIBRATION
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <!-- Right: System Diagnostics and status -->
+    <div class="glass-panel main-section">
+        <div class="section-header">
+            <div class="section-title">
+                <i class="fa-solid fa-heart-pulse text-cyan"></i>
+                <h3>Diagnostics Console</h3>
+            </div>
+            <span class="section-subtitle">System hardware and runtime environment telemetry logs.</span>
+        </div>
+        
+        <div class="diagnostics-console-block">
+            <div class="diagnostic-row">
+                <span class="lbl">Neural Core Runtime:</span>
+                <span class="val share-tech status-indicator-badge success" id="diag-tf">CHECKING...</span>
+            </div>
+            <div class="diagnostic-row">
+                <span class="lbl">OpenCV Core Version:</span>
+                <span class="val share-tech status-indicator-badge success" id="diag-cv">CHECKING...</span>
+            </div>
+            <div class="diagnostic-row">
+                <span class="lbl">Librosa Bindings:</span>
+                <span class="val share-tech status-indicator-badge success" id="diag-librosa">CHECKING...</span>
+            </div>
+            <div class="diagnostic-row">
+                <span class="lbl">Active Database Connection:</span>
+                <span class="val share-tech status-indicator-badge success">SQLite 3 (OK)</span>
+            </div>
+            <div class="diagnostic-row">
+                <span class="lbl">Image Model status (`image_cnn.h5`):</span>
+                <span class="val share-tech status-indicator-badge" id="diag-img-model">CHECKING...</span>
+            </div>
+            <div class="diagnostic-row">
+                <span class="lbl">Audio Model status (`audio_model.h5`):</span>
+                <span class="val share-tech status-indicator-badge" id="diag-aud-model">CHECKING...</span>
+            </div>
+        </div>
+        
+        <div class="settings-disclaimer-box margin-top-md">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>If `.h5` model files are missing, the system runs on high-fidelity simulation fallbacks. Place actual trained model files into the application directory to switch to model inference.</span>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

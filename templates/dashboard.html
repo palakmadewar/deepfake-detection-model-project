@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="welcome-container">
+    
+    <!-- Hero Header Welcome Section -->
+    <section class="welcome-hero-section">
+        <span class="hero-subtitle share-tech">THREAT DETECTION PLATFORM</span>
+        <h2 class="hero-title">WELCOME TO <span class="text-glow-cyan">RealityLens</span></h2>
+        <p class="hero-desc">Detect deepfakes, fake audio, and malicious links with advanced detection</p>
+        
+        <div class="warning-strip">
+            <i class="fa-solid fa-triangle-exclamation text-yellow"></i>
+            <span>Protect yourself from digital deception</span>
+        </div>
+    </section>
+    
+    <!-- Services Grid (3 Column Layout) -->
+    <section class="services-grid">
+        <!-- Service Card 1: Image Detection -->
+        <div class="service-card glass-panel border-cyan" onclick="window.location.href='{{ url_for('page_image') }}'">
+            <div class="service-icon-box bg-rgba-cyan text-cyan">
+                <i class="fa-solid fa-image"></i>
+            </div>
+            <h3>Image Detection</h3>
+            <p>Detect deepfakes and AI-generated images.</p>
+        </div>
+        
+        <!-- Service Card 2: Video Detection -->
+        <div class="service-card glass-panel border-purple" onclick="window.location.href='{{ url_for('page_video') }}'">
+            <div class="service-icon-box bg-rgba-purple text-purple">
+                <i class="fa-solid fa-video"></i>
+            </div>
+            <h3>Video Detection</h3>
+            <p>Scan video clips frame-by-frame and run majority voting.</p>
+        </div>
+        
+        <!-- Service Card 3: Audio Detection -->
+        <div class="service-card glass-panel border-yellow" onclick="window.location.href='{{ url_for('page_audio') }}'">
+            <div class="service-icon-box bg-rgba-yellow text-yellow">
+                <i class="fa-solid fa-microphone"></i>
+            </div>
+            <h3>Audio Detection</h3>
+            <p>Identify fake audio and voice cloning.</p>
+        </div>
+    </section>
+    
+    <!-- DO'S and DON'Ts Columns Section (matching Image 3) -->
+    <section class="dos-donts-section">
+        <div class="columns-grid-2">
+            <!-- DO'S Column Card -->
+            <div class="glass-panel border-emerald-static padding-md">
+                <div class="card-section-title text-emerald">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>DO'S</span>
+                </div>
+                <ul class="styled-guidelines-list">
+                    <li><i class="fa-solid fa-check-double text-emerald"></i> Verify sources before believing or sharing content</li>
+                    <li><i class="fa-solid fa-check-double text-emerald"></i> Use official websites and check URLs carefully</li>
+                    <li><i class="fa-solid fa-check-double text-emerald"></i> Enable two-factor authentication on all accounts</li>
+                    <li><i class="fa-solid fa-check-double text-emerald"></i> Keep your software and antivirus updated</li>
+                    <li><i class="fa-solid fa-check-double text-emerald"></i> Be skeptical of urgent messages asking for money</li>
+                    <li><i class="fa-solid fa-check-double text-emerald"></i> Use strong, unique passwords for each account</li>
+                    <li><i class="fa-solid fa-check-double text-emerald"></i> Report suspicious content to authorities</li>
+                </ul>
+            </div>
+            
+            <!-- DON'TS Column Card -->
+            <div class="glass-panel border-crimson-static padding-md">
+                <div class="card-section-title text-crimson">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    <span>DON'TS</span>
+                </div>
+                <ul class="styled-guidelines-list">
+                    <li><i class="fa-solid fa-circle-minus text-crimson"></i> Don't click on suspicious links or attachments</li>
+                    <li><i class="fa-solid fa-circle-minus text-crimson"></i> Don't share personal information with unknown sources</li>
+                    <li><i class="fa-solid fa-circle-minus text-crimson"></i> Don't use public WiFi for sensitive transactions</li>
+                    <li><i class="fa-solid fa-circle-minus text-crimson"></i> Don't believe everything you see online</li>
+                    <li><i class="fa-solid fa-circle-minus text-crimson"></i> Don't ignore security warnings from your browser</li>
+                    <li><i class="fa-solid fa-circle-minus text-crimson"></i> Don't reuse passwords across multiple sites</li>
+                    <li><i class="fa-solid fa-circle-minus text-crimson"></i> Don't engage with scam messages or calls</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Emergency Protocol Section (matching Image 3 bottom) -->
+    <section class="emergency-protocol-section">
+        <div class="glass-panel padding-md" style="border-color: rgba(255, 42, 95, 0.2);">
+            <div class="card-section-title text-yellow">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div class="title-details">
+                    <span class="subtitle-text">EMERGENCY PROTOCOL</span>
+                    <h3>WHAT TO DO IF YOU'RE A VICTIM</h3>
+                </div>
+            </div>
+            
+            <div class="emergency-steps-list">
+                <div class="e-step">
+                    <span class="num share-tech">01</span>
+                    <p>Document everything - screenshots, messages, transactions</p>
+                </div>
+                <div class="e-step">
+                    <span class="num share-tech">02</span>
+                    <p>Report to Indian Cyber Crime Portal: <b>cybercrime.gov.in</b></p>
+                </div>
+                <div class="e-step">
+                    <span class="num share-tech">03</span>
+                    <p>Contact your bank immediately if financial fraud occurred</p>
+                </div>
+                <div class="e-step">
+                    <span class="num share-tech">04</span>
+                    <p>Change all compromised passwords immediately</p>
+                </div>
+                <div class="e-step">
+                    <span class="num share-tech">05</span>
+                    <p>File an FIR at your local police station</p>
+                </div>
+                <div class="e-step">
+                    <span class="num share-tech">06</span>
+                    <p>Inform friends and family to prevent further spread</p>
+                </div>
+            </div>
+            
+            <!-- Red emergency hotline banner strip -->
+            <div class="emergency-hotline-banner-strip">
+                <i class="fa-solid fa-phone-volume animate-pulse"></i>
+                <span>Emergency Helpline: <b>1930</b> or visit <b>cybercrime.gov.in</b></span>
+            </div>
+        </div>
+    </section>
+    
+</div>
+{% endblock %}

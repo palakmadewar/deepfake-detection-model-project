@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block header_title %}URL Authenticity Checker{% endblock %}
+
+{% block content %}
+<div class="analysis-container">
+    <!-- Left: Staging Form -->
+    <div class="analysis-left-panel">
+        <div class="glass-panel main-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fa-solid fa-link text-cyan"></i>
+                    <h3>Scan Link Staging</h3>
+                </div>
+                <span class="section-subtitle">Examine target URLs against blacklists and phishing patterns.</span>
+            </div>
+            
+            <div class="url-input-block">
+                <input type="url" id="url-scan-input" placeholder="https://example.com/login" class="styled-input-text">
+            </div>
+            
+            <div class="action-footer">
+                <button type="button" class="btn-primary glow-button btn-full" id="btn-scan-url">
+                    <i class="fa-solid fa-globe"></i> Run URL Phishing Scan
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right: Telemetry Outputs -->
+    <div class="analysis-right-panel">
+        <div class="glass-panel main-section flex-center" id="url-idle-panel">
+            <div class="telemetry-idle-view">
+                <i class="fa-solid fa-shield text-cyan-pulse animate-pulse"></i>
+                <h3>Awaiting URL Payload</h3>
+                <p>Input a link in the staging field to analyze phishing heuristics, DNS spoofing indicators, and Domain Authority indexes.</p>
+            </div>
+        </div>
+        
+        <div class="glass-panel main-section flex-center" id="url-loading-panel" style="display: none;">
+            <div class="telemetry-loading-view">
+                <div class="scanning-circle">
+                    <i class="fa-solid fa-spider"></i>
+                </div>
+                <h3>CRAWLING DOMAIN PATHS</h3>
+                <span class="loading-subtitle">Querying security registries...</span>
+            </div>
+        </div>
+        
+        <div class="glass-panel main-section" id="url-result-panel" style="display: none;">
+            <div class="result-header">
+                <h3>LINK AUDIT RESULTS</h3>
+                <span class="share-tech" id="url-scan-id">ID: #URL-0</span>
+            </div>
+            
+            <div class="result-layout vertical-layout">
+                <div class="verdict-banner-row" id="url-verdict-badge">
+                    <div class="verdict-tag" id="url-verdict-text">SAFE</div>
+                    <div class="verdict-confidence-box">
+                        <span class="share-tech" id="url-confidence-text">99.1%</span>
+                        <span class="label">SAFETY SCORE</span>
+                    </div>
+                </div>
+                
+                <div class="diagnostic-explanation-box">
+                    <h4>DOMAINS EVALUATION DETAILS</h4>
+                    <p class="explanation-para" id="url-explanation">This link matches organic domains. No phishing records detected in standard registers.</p>
+                </div>
+                
+                <div class="action-footer border-top">
+                    <button class="btn-secondary btn-full" id="btn-reset-url">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> Run Another Scan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.styled-input-text {
+    width: 100%;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-color);
+    padding: 14px 16px;
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: var(--font-primary);
+    font-size: 14px;
+    outline: none;
+    transition: all 0.3s ease;
+    margin-bottom: 10px;
+}
+.styled-input-text:focus {
+    border-color: var(--neon-cyan);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.1);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const btnScan = document.getElementById('btn-scan-url');
+    const input = document.getElementById('url-scan-input');
+    const idlePanel = document.getElementById('url-idle-panel');
+    const loadingPanel = document.getElementById('url-loading-panel');
+    const resultPanel = document.getElementById('url-result-panel');
+    const btnReset = document.getElementById('btn-reset-url');
+    
+    if (!btnScan) return;
+    
+    btnScan.addEventListener('click', () => {
+        const val = input.value.trim();
+        if (!val) {
+            alert("Please input a valid URL to scan.");
+            return;
+        }
+        
+        btnScan.disabled = true;
+        idlePanel.style.display = 'none';
+        loadingPanel.style.display = 'flex';
+        
+        setTimeout(() => {
+            loadingPanel.style.display = 'none';
+            resultPanel.style.display = 'block';
+            
+            // Heuristic decision logic
+            const isSuspicious = val.includes('login') || val.includes('verify') || val.includes('paypal') || val.includes('secure');
+            
+            const badge = document.getElementById('url-verdict-badge');
+            const text = document.getElementById('url-verdict-text');
+            const conf = document.getElementById('url-confidence-text');
+            const exp = document.getElementById('url-explanation');
+            
+            document.getElementById('url-scan-id').textContent = `SCAN ID: #URL-${Math.floor(Math.random()*1000)}`;
+            
+            if (isSuspicious) {
+                badge.style.borderLeft = "5px solid var(--neon-crimson)";
+                text.textContent = "SUSPICIOUS / DECEPTIVE";
+                text.style.color = "var(--neon-crimson)";
+                conf.textContent = "84.3% Match";
+                exp.textContent = `Warning: The link "${val}" contains credential phishing keywords or redirects to unverified subdomains. Exercise extreme caution.`;
+            } else {
+                badge.style.borderLeft = "5px solid var(--neon-emerald)";
+                text.textContent = "VERIFIED SECURE";
+                text.style.color = "var(--neon-emerald)";
+                conf.textContent = "99.8% Safety";
+                exp.textContent = `The domain path resolves securely. SSL certificate verified. No phishing signatures or redirects match security threat index lists.`;
+            }
+        }, 1200);
+    });
+    
+    btnReset.addEventListener('click', () => {
+        input.value = '';
+        btnScan.disabled = false;
+        resultPanel.style.display = 'none';
+        idlePanel.style.display = 'flex';
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡 RealityLens: AI-Powered Threat Detection Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <meta name="description" content="VeriFace is an AI-powered forensic security platform to detect deepfakes, clone voices, and deceptive links.">
+</head>
+<body>
+    <script>
+        // Apply theme early to prevent flash of wrong theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            document.body.classList.add('light-theme');
+        }
+    </script>
+    <div class="app-layout">
+        
+        <!-- Top Horizontal Navigation Bar -->
+        <header class="navbar">
+            <div class="brand" onclick="window.location.href='{{ url_for('home') }}'">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>VeriFace</h1>
+                </div>
+            </div>
+            
+            <nav class="navbar-links">
+                <a href="{{ url_for('home') }}" class="nav-tab {% if active_page == 'dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-house"></i> Home
+                </a>
+                <a href="{{ url_for('page_image') }}" class="nav-tab {% if active_page == 'image' %}active{% endif %}">
+                    <i class="fa-solid fa-image"></i> Image
+                </a>
+                <a href="{{ url_for('page_video') }}" class="nav-tab {% if active_page == 'video' %}active{% endif %}">
+                    <i class="fa-solid fa-video"></i> Video
+                </a>
+                <a href="{{ url_for('page_audio') }}" class="nav-tab {% if active_page == 'audio' %}active{% endif %}">
+                    <i class="fa-solid fa-microphone"></i> Audio
+                </a>
+                <a href="{{ url_for('page_history') }}" class="nav-tab {% if active_page == 'history' %}active{% endif %}">
+                    <i class="fa-solid fa-clock-rotate-left"></i> History
+                </a>
+                <a href="{{ url_for('page_settings') }}" class="nav-tab {% if active_page == 'settings' %}active{% endif %}">
+                    <i class="fa-solid fa-sliders"></i> Settings
+                </a>
+            </nav>
+            
+            <div class="navbar-utility">
+                <button type="button" id="theme-toggle" class="theme-toggle-btn" title="Toggle Light/Dark Mode">
+                    <i class="fa-solid fa-circle-half-stroke"></i>
+                </button>
+                <div class="status-pulse-wrapper" title="System secured. Neural models active.">
+                    <span class="pulse-dot"></span>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content Area -->
+        <main class="main-content-viewport">
+            {% block content %}{% endblock %}
+        </main>
+        
+        <!-- Subtle Footer -->
+        <footer class="app-footer-bar">
+            <span>🛡 VERIFACE SECURE MATRIX • MULTIMODAL DEEPFAKE DETECTION LABS</span>
+            <span class="share-tech">CORE V2.4 // ENGINE ONLINE</span>
+        </footer>
+    </div>
+    
+    <!-- Base JavaScript libraries -->
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

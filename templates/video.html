@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block header_title %}Video Channel Analysis{% endblock %}
+
+{% block content %}
+<div class="analysis-container">
+    <div class="analysis-left-panel">
+        
+        <!-- Video Staging Card -->
+        <div class="glass-panel main-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fa-solid fa-cloud-arrow-up text-cyan"></i>
+                    <h3>Staging Area</h3>
+                </div>
+            </div>
+            
+            <div class="dropzone-area" id="video-dropzone">
+                <i class="fa-solid fa-film dropzone-icon"></i>
+                <p class="dropzone-prompt">Drag and drop your video file here or <span class="browse-link">Browse Files</span></p>
+                <span class="dropzone-formats">Supported formats: MP4, AVI, MOV, WEBM (Max 50MB)</span>
+                <input type="file" id="video-file-input" accept="video/*" class="file-input-hidden">
+            </div>
+            
+            <!-- Video Staged Preview -->
+            <div class="staged-preview-container" id="video-preview-container" style="display: none;">
+                <div class="preview-header">
+                    <span class="preview-filename" id="vid-filename">filename.mp4</span>
+                    <button class="remove-preview-btn" id="btn-remove-video"><i class="fa-solid fa-trash"></i> Remove</button>
+                </div>
+                <div class="preview-viewport-box">
+                    <video id="vid-preview-tag" src="" controls></video>
+                    <div class="scanning-beam" id="vid-scanner-beam" style="display: none;"></div>
+                </div>
+            </div>
+            
+            <!-- Video Sampling Settings -->
+            <div class="preprocessing-bar">
+                <div class="bar-title"><i class="fa-solid fa-sliders"></i> Video Processing Config</div>
+                
+                <div class="filters-row flex-wrap">
+                    <div class="dropdown-control">
+                        <label for="select-frame-step">Scan Frequency:</label>
+                        <select id="select-frame-step">
+                            <option value="5">High Intensity (Every 5th Frame)</option>
+                            <option value="10" selected>Balanced (Every 10th Frame)</option>
+                            <option value="20">Rapid Scan (Every 20th Frame)</option>
+                            <option value="30">Ultralight Scan (Every 30th Frame)</option>
+                        </select>
+                    </div>
+                    
+                    <label class="switch-control margin-left-md">
+                        <input type="checkbox" id="video-check-face-crop" {% if settings.face_crop %}checked{% endif %}>
+                        <span class="slider"></span>
+                        <span class="label-text">Face Crop</span>
+                    </label>
+                    
+                    <label class="switch-control">
+                        <input type="checkbox" id="video-check-noise" {% if settings.noise_reduction %}checked{% endif %}>
+                        <span class="slider"></span>
+                        <span class="label-text">Noise Filter</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="action-footer">
+                <button type="button" class="btn-primary glow-button btn-full" id="btn-scan-video" disabled>
+                    <i class="fa-solid fa-bolt"></i> EXECUTE VIDEO VOTING ANALYSIS
+                </button>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Output Panel -->
+    <div class="analysis-right-panel">
+        
+        <!-- Idle Awaiting -->
+        <div class="glass-panel main-section flex-center" id="vid-idle-panel">
+            <div class="telemetry-idle-view">
+                <i class="fa-solid fa-video-slash text-cyan-pulse animate-pulse"></i>
+                <h3>Awaiting Video Stream</h3>
+                <p>Upload a video clip and select frame sampling intervals. The Truth Shield engine will extract frames using OpenCV and perform majority voting classification.</p>
+            </div>
+        </div>
+        
+        <!-- Processing / Frame count display -->
+        <div class="glass-panel main-section flex-center" id="vid-loading-panel" style="display: none;">
+            <div class="telemetry-loading-view">
+                <div class="processing-video-stats">
+                    <i class="fa-solid fa-compass-drafting spinner-icon text-cyan"></i>
+                    <h3 id="vid-loading-status">EXTRACTING VIDEO STREAM</h3>
+                    <div class="progress-bar-container margin-top-md">
+                        <div class="progress-bar-fill animate-pulse" id="vid-processing-bar" style="width: 20%;"></div>
+                    </div>
+                    <span class="frame-counter share-tech" id="vid-frame-counter">FRAMES PROCESSED: 0 / --</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video Results details -->
+        <div class="glass-panel main-section" id="vid-result-panel" style="display: none;">
+            <div class="result-header">
+                <h3>VIDEO INTEGRITY METRICS</h3>
+                <span class="share-tech" id="vid-res-scan-id">ID: #0</span>
+            </div>
+            
+            <div class="result-layout vertical-layout">
+                
+                <!-- Main Verdict Block -->
+                <div class="verdict-banner-row" id="vid-res-verdict-badge">
+                    <div class="verdict-tag" id="vid-res-verdict-text">FAKE</div>
+                    <div class="verdict-confidence-box">
+                        <span class="share-tech" id="vid-res-confidence-text">92.4%</span>
+                        <span class="label">VOTING CERTAINTY</span>
+                    </div>
+                </div>
+                
+                <!-- Detailed Voting Ratio Summary -->
+                <div class="video-ratio-breakdown">
+                    <h4>FRAME CLASSIFICATION RATIO</h4>
+                    <div class="ratio-bar-wrapper">
+                        <div class="ratio-left-label share-tech" id="vid-real-pct">REAL: 0%</div>
+                        <div class="ratio-multi-bar">
+                            <div class="ratio-bar-fill bg-emerald" id="vid-bar-real" style="width: 50%;"></div>
+                            <div class="ratio-bar-fill bg-crimson" id="vid-bar-fake" style="width: 50%;"></div>
+                        </div>
+                        <div class="ratio-right-label share-tech" id="vid-fake-pct">FAKE: 0%</div>
+                    </div>
+                    <div class="frames-numeric-labels share-tech">
+                        <span id="vid-real-count">Verified Real: 0 frames</span>
+                        <span id="vid-fake-count">Flagged Fake: 0 frames</span>
+                    </div>
+                </div>
+                
+                <!-- Visual Timeline Frame breakdown (extremely high tech) -->
+                <div class="timeline-visual-block">
+                    <h4>CHRONOLOGICAL FRAME MAP</h4>
+                    <div class="timeline-dot-container" id="vid-timeline-dots">
+                        <!-- Dynamic span dots: red/green -->
+                    </div>
+                    <div class="timeline-legend">
+                        <span><span class="dot-legend bg-emerald"></span> Real Frame</span>
+                        <span><span class="dot-legend bg-crimson"></span> Fake Frame</span>
+                    </div>
+                </div>
+                
+                <!-- Prediction Accuracy Feedback Widget -->
+                <div class="glass-panel main-section padding-sm text-center feedback-container-card" id="feedback-widget-box" style="display: none; border-color: rgba(0, 240, 255, 0.15); margin-bottom: 20px;">
+                    <span class="share-tech text-cyan" style="font-size: 13px; display: block; margin-bottom: 8px;">IS THIS CLASSIFICATION CORRECT?</span>
+                    <div class="flex-row flex-center gap-md" style="display: flex; justify-content: center; align-items: center;">
+                        <button type="button" class="btn-secondary btn-feedback" data-correct="yes" style="border-color: var(--neon-emerald); color: var(--neon-emerald); padding: 8px 24px;">
+                            <i class="fa-solid fa-thumbs-up"></i> Yes
+                        </button>
+                        <button type="button" class="btn-secondary btn-feedback" data-correct="no" style="border-color: var(--neon-crimson); color: var(--neon-crimson); padding: 8px 24px;">
+                            <i class="fa-solid fa-thumbs-down"></i> No
+                        </button>
+                    </div>
+                    <span class="feedback-thank-you text-muted" style="display: none; font-size: 13px; margin-top: 5px;">Thank you for your feedback! The model will calibrate accordingly.</span>
+                </div>
+
+                <!-- System Explanation Text -->
+                <div class="diagnostic-explanation-box">
+                    <h4>VIDEO INTEGRITY EXPLANATION</h4>
+                    <p class="explanation-para" id="vid-res-explanation"></p>
+                </div>
+                
+                <!-- Metadata Parameters -->
+                <div class="metadata-grid-block">
+                    <div class="meta-row">
+                        <span class="meta-lbl">Total Frames Checked</span>
+                        <span class="meta-val share-tech" id="vid-res-total-frames">0</span>
+                    </div>
+                    <div class="meta-row">
+                        <span class="meta-lbl">Inference Latency</span>
+                        <span class="meta-val share-tech" id="vid-res-latency">0 ms</span>
+                    </div>
+                </div>
+                
+                <!-- Actions -->
+                <div class="action-footer border-top">
+                    <a href="#" class="btn-primary glow-button btn-full" id="vid-btn-download-report">
+                        <i class="fa-solid fa-file-pdf"></i> DOWNLOAD FORENSIC PDF REPORT
+                    </a>
+                    <button class="btn-secondary btn-full margin-top-sm" id="vid-btn-reset">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> CLEAR & SCAN NEW VIDEO
+                    </button>
+                </div>
+                
+            </div>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

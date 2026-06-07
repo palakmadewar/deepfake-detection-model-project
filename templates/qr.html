@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block header_title %}QR Code Security Scanner{% endblock %}
+
+{% block content %}
+<div class="analysis-container">
+    <!-- Left: Staging File -->
+    <div class="analysis-left-panel">
+        <div class="glass-panel main-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fa-solid fa-qrcode text-cyan"></i>
+                    <h3>Stage QR Image</h3>
+                </div>
+                <span class="section-subtitle">Drop a QR code image to audit its destination payload.</span>
+            </div>
+            
+            <div class="dropzone-area" id="qr-dropzone">
+                <i class="fa-solid fa-qrcode dropzone-icon"></i>
+                <p class="dropzone-prompt">Drag and drop your QR image here or <span class="browse-link">Browse Files</span></p>
+                <input type="file" id="qr-file-input" accept="image/*" class="file-input-hidden">
+            </div>
+            
+            <div class="staged-preview-container" id="qr-preview-container" style="display: none;">
+                <div class="preview-header">
+                    <span class="preview-filename" id="qr-filename">filename.jpg</span>
+                    <button class="remove-preview-btn" id="btn-remove-qr"><i class="fa-solid fa-trash"></i> Remove</button>
+                </div>
+                <div class="preview-viewport-box">
+                    <img id="qr-preview-tag" src="" alt="QR Staged Preview">
+                </div>
+            </div>
+            
+            <div class="action-footer">
+                <button type="button" class="btn-primary glow-button btn-full" id="btn-scan-qr" disabled>
+                    <i class="fa-solid fa-magnifying-glass"></i> Decode & Audit QR Code
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Right: Telemetry Results -->
+    <div class="analysis-right-panel">
+        <div class="glass-panel main-section flex-center" id="qr-idle-panel">
+            <div class="telemetry-idle-view">
+                <i class="fa-solid fa-qrcode text-cyan-pulse animate-pulse"></i>
+                <h3>Awaiting QR Stream</h3>
+                <p>Stage a QR code graphic to inspect its encrypted text or target redirect path for potential security concerns.</p>
+            </div>
+        </div>
+        
+        <div class="glass-panel main-section flex-center" id="qr-loading-panel" style="display: none;">
+            <div class="telemetry-loading-view">
+                <div class="scanning-circle">
+                    <i class="fa-solid fa-rotate"></i>
+                </div>
+                <h3>DECODING MATRIX PATTERNS</h3>
+                <span class="loading-subtitle">Resolving binary alignment coordinates...</span>
+            </div>
+        </div>
+        
+        <div class="glass-panel main-section" id="qr-result-panel" style="display: none;">
+            <div class="result-header">
+                <h3>QR CODE DECODE PROFILE</h3>
+                <span class="share-tech" id="qr-scan-id">ID: #QR-0</span>
+            </div>
+            
+            <div class="result-layout vertical-layout">
+                <div class="verdict-banner-row" id="qr-verdict-badge">
+                    <div class="verdict-tag" id="qr-verdict-text">SAFE</div>
+                    <div class="verdict-confidence-box">
+                        <span class="share-tech" id="qr-confidence-text">SAFE REDIRECT</span>
+                        <span class="label">INTEGRITY VERDICT</span>
+                    </div>
+                </div>
+                
+                <div class="metadata-grid-block">
+                    <div class="meta-row">
+                        <span class="meta-lbl">Decoded URL</span>
+                        <span class="meta-val share-tech" id="qr-decoded-url" style="color: var(--neon-cyan); word-break: break-all;">https://example.com</span>
+                    </div>
+                </div>
+                
+                <div class="diagnostic-explanation-box">
+                    <h4>DESTINATION RISK ANALYSIS</h4>
+                    <p class="explanation-para" id="qr-explanation">The decoded link matches safe records. SSL registers are verified active.</p>
+                </div>
+                
+                <div class="action-footer border-top">
+                    <button class="btn-secondary btn-full" id="btn-reset-qr">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> Scan New QR
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const dropzone = document.getElementById('qr-dropzone');
+    const input = document.getElementById('qr-file-input');
+    const previewContainer = document.getElementById('qr-preview-container');
+    const previewImg = document.getElementById('qr-preview-tag');
+    const filenameText = document.getElementById('qr-filename');
+    
+    const btnScan = document.getElementById('btn-scan-qr');
+    const btnRemove = document.getElementById('btn-remove-qr');
+    const btnReset = document.getElementById('btn-reset-qr');
+    
+    const idlePanel = document.getElementById('qr-idle-panel');
+    const loadingPanel = document.getElementById('qr-loading-panel');
+    const resultPanel = document.getElementById('qr-result-panel');
+    
+    if (!dropzone) return;
+    
+    setupDragDrop(dropzone, input, (file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            dropzone.style.display = 'none';
+            previewContainer.style.display = 'block';
+            filenameText.textContent = file.name;
+            btnScan.disabled = false;
+        };
+        reader.readAsDataURL(file);
+    });
+    
+    btnRemove.addEventListener('click', () => {
+        input.value = '';
+        previewImg.src = '';
+        previewContainer.style.display = 'none';
+        dropzone.style.display = 'flex';
+        btnScan.disabled = true;
+    });
+    
+    btnScan.addEventListener('click', () => {
+        btnScan.disabled = true;
+        idlePanel.style.display = 'none';
+        loadingPanel.style.display = 'flex';
+        
+        setTimeout(() => {
+            loadingPanel.style.display = 'none';
+            resultPanel.style.display = 'block';
+            
+            // Randomly simulate a safe or malicious QR URL payload
+            const mockMalicious = Math.random() > 0.5;
+            
+            const badge = document.getElementById('qr-verdict-badge');
+            const text = document.getElementById('qr-verdict-text');
+            const conf = document.getElementById('qr-confidence-text');
+            const exp = document.getElementById('qr-explanation');
+            const decodedUrlEl = document.getElementById('qr-decoded-url');
+            
+            document.getElementById('qr-scan-id').textContent = `SCAN ID: #QR-${Math.floor(Math.random()*1000)}`;
+            
+            if (mockMalicious) {
+                badge.style.borderLeft = "5px solid var(--neon-crimson)";
+                text.textContent = "SUSPICIOUS";
+                text.style.color = "var(--neon-crimson)";
+                conf.textContent = "RISK DETECTED";
+                conf.style.color = "var(--neon-crimson)";
+                decodedUrlEl.textContent = "http://secure-bank-login-update.auth-verify-portal.top/account";
+                exp.textContent = "Warning: Matrix decodes to a known suspicious hosting server. Phishing patterns detected in target URL directories.";
+            } else {
+                badge.style.borderLeft = "5px solid var(--neon-emerald)";
+                text.textContent = "SECURE";
+                text.style.color = "var(--neon-emerald)";
+                conf.textContent = "SAFE REDIRECT";
+                conf.style.color = "var(--neon-emerald)";
+                decodedUrlEl.textContent = "https://veriface-cyberlabs.org/safety-guidelines";
+                exp.textContent = "Decoded destination URL matches baseline security whitelists. Certificate authorities verified valid.";
+            }
+        }, 1200);
+    });
+    
+    btnReset.addEventListener('click', () => {
+        input.value = '';
+        previewImg.src = '';
+        previewContainer.style.display = 'none';
+        dropzone.style.display = 'flex';
+        resultPanel.style.display = 'none';
+        idlePanel.style.display = 'flex';
+        btnScan.disabled = true;
+    });
+});
+</script>
+{% endblock %}

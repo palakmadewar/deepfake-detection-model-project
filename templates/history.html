@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block header_title %}Detection History Logs{% endblock %}
+
+{% block content %}
+<div class="glass-panel main-section">
+    <div class="section-header flex-header">
+        <div class="section-title">
+            <i class="fa-solid fa-clock-rotate-left text-cyan"></i>
+            <h3>Persistent Scan Registries</h3>
+        </div>
+        
+        <a href="/api/history/export" class="btn-secondary" id="btn-export-csv">
+            <i class="fa-solid fa-file-csv"></i> Export History CSV
+        </a>
+    </div>
+    
+    <!-- Filter Toolbar -->
+    <div class="filter-toolbar">
+        <span class="filter-lbl"><i class="fa-solid fa-filter"></i> Filter Channel:</span>
+        <div class="filter-btn-group">
+            <button class="filter-btn active" data-filter="all">All Audits</button>
+            <button class="filter-btn" data-filter="image">Image Channel</button>
+            <button class="filter-btn" data-filter="video">Video Channel</button>
+            <button class="filter-btn" data-filter="audio">Audio Channel</button>
+            <button class="filter-btn" data-filter="fusion">Multimodal Fusion</button>
+        </div>
+    </div>
+    
+    <!-- Data Table Container -->
+    <div class="table-container">
+        <table class="data-table" id="history-table-element">
+            <thead>
+                <tr>
+                    <th>Scan ID</th>
+                    <th>Timestamp</th>
+                    <th>File Reference</th>
+                    <th>Audit Modality</th>
+                    <th>Verdict Output</th>
+                    <th>Confidence</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="history-table-body">
+                {% if scans %}
+                    {% for scan in scans %}
+                    <tr id="history-row-{{ scan.id }}">
+                        <td class="share-tech">#{{ scan.id }}</td>
+                        <td>{{ scan.timestamp }}</td>
+                        <td class="file-cell" title="{{ scan.filename }}"><i class="fa-solid fa-file"></i> {{ scan.filename[:45] }}{% if scan.filename|length > 45 %}...{% endif %}</td>
+                        <td>
+                            <span class="badge-type type-{{ scan.media_type }}">
+                                {{ scan.media_type.upper() }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge-verdict verdict-{{ scan.result|lower }}">
+                                {{ scan.result }}
+                            </span>
+                        </td>
+                        <td class="share-tech">{{ (scan.confidence * 100)|round(2) }}%</td>
+                        <td class="text-right actions-cell">
+                            <a href="/api/report/download/{{ scan.id }}" class="action-btn-icon text-cyan" title="Download Forensic PDF Report">
+                                <i class="fa-solid fa-file-pdf"></i>
+                            </a>
+                            <button type="button" class="action-btn-icon text-crimson btn-delete-record" data-id="{{ scan.id }}" title="Delete Scan Log">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="empty-table-msg">No security audits recorded. Run a scan from the control panel to generate history log data.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
